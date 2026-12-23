@@ -1,0 +1,21 @@
+# Push the app files and a VERSION file to the "upload" branch. This publishes them as a release, then deletes the branch.
+name: Release
+on:
+  push:
+    branches: [upload]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS
+          version=$(cat VERSION)
+          gh release create "v$version" --target main --title "Getlift Print $version" --notes "Getlift Print $version for Android and Windows." \
+            GetliftPrint-arm64.apk GetliftPrint.apk GetliftPrint-setup.exe SHA256SUMS
+          git push origin --delete upload
