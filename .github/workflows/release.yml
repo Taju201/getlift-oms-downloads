@@ -1,4 +1,5 @@
-# Push the app files and a VERSION file to the "upload" branch. This publishes them as a release, then deletes the branch.
+# Push GetliftPrint-arm64.apk, SHA256SUMS and VERSION to the "upload" branch. The job fetches the two larger files from the
+# OMS server, checks all three against SHA256SUMS, publishes them as a release, then deletes the branch.
 name: Release
 on:
   push:
@@ -14,8 +15,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha256sum -c SHA256SUMS
           version=$(cat VERSION)
+          curl -fsSL --retry 3 -o GetliftPrint.apk "https://oms.getlift.in/downloads/GetliftPrint-$version.apk"
+          curl -fsSL --retry 3 -o GetliftPrint-setup.exe "https://oms.getlift.in/downloads/GetliftPrint-$version-setup.exe"
+          sha256sum -c SHA256SUMS
           gh release create "v$version" --target main --title "Getlift Print $version" --notes "Getlift Print $version for Android and Windows." \
             GetliftPrint-arm64.apk GetliftPrint.apk GetliftPrint-setup.exe SHA256SUMS
           git push origin --delete upload
